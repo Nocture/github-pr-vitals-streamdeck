@@ -8,6 +8,7 @@ How to build, test and package the plugin. Back to the [README](../README.md).
 - Changes reach `main` through a pull request. GitHub runs `npm run check` on each pull request and on each push to
   `main`. Then it runs `npm run profiles` and `npm run readme-images`, and fails when a file changes.
 - `make deploy` runs the checks in WSL, copies the plugin into Stream Deck on Windows and restarts Stream Deck.
+  An app that a Stream Deck key opened keeps running.
 - `make package` runs the checks and writes `dist/com.nocture.prvitals.streamDeckPlugin`. A double-click on it
   installs the plugin. Use it for a test on your own machine. GitHub builds the file of a [release](#release).
 - `npm run readme-images` draws the images in `docs/images` with the plugin's own face code. Run it again after a
