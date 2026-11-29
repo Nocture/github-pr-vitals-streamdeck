@@ -24,11 +24,22 @@ isStreamDeckRunning() {
     (cd /mnt/c && tasklist.exe /FI "IMAGENAME eq $STREAMDECK_PROCESS" /NH 2>/dev/null) | grep -qi "$STREAMDECK_PROCESS"
 }
 
+# Stream Deck starts each plugin as a direct child process. An app that a plugin opens, such as an editor that a
+# key launches, is a grandchild. Only Stream Deck and its plugins stop, so that app keeps running.
+stopStreamDeck() {
+    (cd /mnt/c && powershell.exe -NoProfile -Command "
+        \$processes = Get-CimInstance Win32_Process
+        \$appIds = @(\$processes | Where-Object Name -eq '$STREAMDECK_PROCESS' | ForEach-Object ProcessId)
+        \$pluginIds = @(\$processes | Where-Object { \$appIds -contains \$_.ParentProcessId } | ForEach-Object ProcessId)
+        \$appIds + \$pluginIds | ForEach-Object { Stop-Process -Id \$_ -Force -ErrorAction SilentlyContinue }
+    ") || true
+}
+
 # A restart of the whole app, because Stream Deck ignores the streamdeck://plugins/restart request that comes from WSL.
 # The stop is forced: a change that is being typed in the Stream Deck window at that moment is lost.
 restartStreamDeck() {
     local waitedSeconds=0
-    (cd /mnt/c && taskkill.exe /IM "$STREAMDECK_PROCESS" /F /T >/dev/null 2>&1) || true
+    stopStreamDeck
     while isStreamDeckRunning && ((waitedSeconds < STOP_TIMEOUT_SECONDS)); do
         sleep 1
         waitedSeconds=$((waitedSeconds + 1))
