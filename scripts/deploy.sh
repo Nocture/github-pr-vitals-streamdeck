@@ -5,8 +5,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(dirname "$SCRIPT_DIR")
 source "$SCRIPT_DIR/windows-paths.sh"
 
-if [ ! -d "$DEPLOY_PARENT_DIR" ]; then
-    echo "$DEPLOY_PARENT_DIR is missing. Is Stream Deck installed on this PC, or is PR_VITALS_DEPLOY_DIR wrong?" >&2
+if [ ! -d "$STREAMDECK_PLUGINS_DIR" ]; then
+    echo "$STREAMDECK_PLUGINS_DIR is missing. Is Stream Deck installed on this PC?" >&2
     exit 1
 fi
 
@@ -16,9 +16,9 @@ set -u
 # Type check, tests, build and manifest check. A failure stops the deploy before anything is copied.
 npm run check
 
-mkdir -p "$DEPLOY_DIR"
-rsync -a --delete --exclude logs/ "$PLUGIN_FOLDER/" "$DEPLOY_DIR/"
-echo "Deployed to $DEPLOY_DIR"
+mkdir -p "$STREAMDECK_PLUGIN_DIR"
+rsync -a --delete --exclude logs/ "$PLUGIN_FOLDER/" "$STREAMDECK_PLUGIN_DIR/"
+echo "Deployed to $STREAMDECK_PLUGIN_DIR"
 
 isStreamDeckRunning() {
     (cd /mnt/c && tasklist.exe /FI "IMAGENAME eq $STREAMDECK_PROCESS" /NH 2>/dev/null) | grep -qi "$STREAMDECK_PROCESS"
@@ -50,6 +50,6 @@ restartStreamDeck() {
 }
 
 STOP_TIMEOUT_SECONDS=10
-if [ -e "$STREAMDECK_PLUGIN_DIR" ] && [ -e "$(wslpath "$STREAMDECK_APP_WINDOWS")" ]; then
+if [ -e "$(wslpath "$STREAMDECK_APP_WINDOWS")" ]; then
     restartStreamDeck
 fi
